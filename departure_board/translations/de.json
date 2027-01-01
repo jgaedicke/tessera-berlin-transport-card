@@ -1,0 +1,26 @@
+{
+  "_meta": {"name": "Deutsch"},
+  "app": {
+    "name": "Abfahrtstafel",
+    "summary": "Große Abfahrtszeiten und Linien mit Restzeit und Störungen aus Home Assistant.",
+    "tile_name": "Abfahrtstafel",
+    "source_tile_name": "Abfahrtstafel · Direktsensor",
+    "tile_example": "17:41 | RB10",
+    "layout": "Layout",
+    "layout_classic": "Klassisch",
+    "layout_station": "Bahnhofstafel"
+  },
+  "screen": {
+    "heading": "Abfahrten",
+    "choose": "Abfahrtssensor wählen",
+    "waiting": "Warte auf Abfahrtsdaten",
+    "unavailable": "Abfahrtsdaten fehlen",
+    "empty": "Keine weiteren Abfahrten",
+    "unknown_destination": "Ziel offen",
+    "now": "Jetzt",
+    "countdown": "in {n} min",
+    "countdown_short": "{n} min",
+    "cancelled": "Ausfall",
+    "delay": "+{n} min"
+  }
+}

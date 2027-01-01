@@ -1,0 +1,50 @@
+id: departure_board
+version: 0.3.0
+api: "0.39"
+icon: train
+maintainer: jgaedicke
+license: MIT
+stage: beta
+topics: [travel]
+attributes: [ai-developed]
+boards: any
+flash_kb: 20
+
+tiles:
+  - id: board
+    name: tile_name
+    example: tile_example
+    sizes: {min: 1x1, max: 4x4, full: true}
+    memory: 5400
+    domains: [sensor]
+    has_attributes: [board_epochs]
+    attributes: [board_epochs, board_lines, board_destinations, board_delays]
+    options: &layout_options
+      - id: layout
+        kind: choice
+        label: layout
+        default: classic
+        choices:
+          - {value: classic, label: layout_classic}
+          - {value: station, label: layout_station}
+  - id: source
+    name: source_tile_name
+    example: tile_example
+    sizes: {min: 1x1, max: 4x4, full: true}
+    memory: 5400
+    domains: [sensor]
+    has_attributes: [departures]
+    options: *layout_options
+    fields:
+      at_0: {path: "departures[0].timestamp", as: epoch}
+      at_1: {path: "departures[1].timestamp", as: epoch}
+      at_2: {path: "departures[2].timestamp", as: epoch}
+      line_0: "departures[0].line_name"
+      line_1: "departures[1].line_name"
+      line_2: "departures[2].line_name"
+      to_0: "departures[0].direction"
+      to_1: "departures[1].direction"
+      to_2: "departures[2].direction"
+      delays: {path: "departures[:3].delay", as: numbers}
+      cancellations: {path: "departures[:3].cancelled", as: numbers}
+      entries: {path: "departures[:3]", as: numbers}

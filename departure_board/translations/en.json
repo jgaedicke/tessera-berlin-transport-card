@@ -1,0 +1,26 @@
+{
+  "_meta": {"name": "English"},
+  "app": {
+    "name": "Departure board",
+    "summary": "Large departure times and line names, with countdowns and disruptions from Home Assistant.",
+    "tile_name": "Departure board",
+    "source_tile_name": "Departure board · Direct sensor",
+    "tile_example": "17:41 | RB10",
+    "layout": "Layout",
+    "layout_classic": "Classic",
+    "layout_station": "Station board"
+  },
+  "screen": {
+    "heading": "Departures",
+    "choose": "Choose a departure sensor",
+    "waiting": "Waiting for departure data",
+    "unavailable": "Departure data unavailable",
+    "empty": "No upcoming departures",
+    "unknown_destination": "Destination unknown",
+    "now": "Now",
+    "countdown": "in {n} min",
+    "countdown_short": "{n} min",
+    "cancelled": "Cancelled",
+    "delay": "+{n} min"
+  }
+}

@@ -1,0 +1,72 @@
+blueprint:
+  name: Tessera Abfahrtstafel
+  description: Bündelt Abfahrtssensoren der Berlin-Transport-Integration für Tessera.
+  domain: template
+  input:
+    sources:
+      name: Abfahrtssensoren
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: sensor
+              integration: berlin_transport
+
+triggers:
+  - trigger: homeassistant
+    event: start
+  - trigger: state
+    entity_id: !input sources
+  - trigger: time_pattern
+    minutes: "/1"
+
+variables:
+  source_sensors: !input sources
+
+actions:
+  - variables:
+      available_sources: >-
+        {% set result = namespace(ids=[]) %}
+        {% for entity in source_sensors %}
+          {% if has_value(entity) and state_attr(entity, 'departures') is not none %}
+            {% set result.ids = result.ids + [entity] %}
+          {% endif %}
+        {% endfor %}
+        {{ result.ids }}
+  - variables:
+      board: >-
+        {% set result = namespace(rows=[], keys=[]) %}
+        {% set current = as_timestamp(now()) %}
+        {% for entity in available_sources %}
+          {% set device = device_id(entity) %}
+          {% set station = (device_attr(device, 'name_by_user') or device_attr(device, 'name')) if device else none %}
+          {% set station = station or state_attr(entity, 'friendly_name') or entity %}
+          {% for departure in state_attr(entity, 'departures') or [] %}
+            {% if departure is mapping and departure.get('line_name') %}
+              {% set timestamp = departure.get('timestamp') %}
+              {% set epoch = timestamp if timestamp is number else as_timestamp(timestamp, 0) %}
+              {% if epoch > current - 60 %}
+                {% set line = departure.line_name | string %}
+                {% set destination = (departure.get('direction') or 'Ziel offen') | string %}
+                {% set stop = departure.get('other_stop_name') or station %}
+                {% set key = (stop, epoch | int, line, destination) %}
+                {% if key not in result.keys %}
+                  {% set result.keys = result.keys + [key] %}
+                  {% set delay = -1 if departure.get('cancelled') else ([0, departure.get('delay') | int(0)] | max) %}
+                  {% set result.rows = result.rows + [dict(epoch=epoch | int, line=line, destination=destination, delay=delay)] %}
+                {% endif %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+        {{ (result.rows | sort(attribute='epoch'))[:12] }}
+
+sensor:
+  availability: "{{ available_sources | length > 0 }}"
+  state: "{{ board | length }}"
+  icon: mdi:train
+  attributes:
+    board_epochs: "{{ board | map(attribute='epoch') | list }}"
+    board_lines: "{{ board | map(attribute='line') | list }}"
+    board_destinations: "{{ board | map(attribute='destination') | list }}"
+    board_delays: "{{ board | map(attribute='delay') | list }}"

@@ -1,0 +1,43 @@
+time_zone: Europe/Berlin
+tiles:
+  - tile: board
+    entity: sensor.tessera_abfahrten
+    options: {layout: station}
+    sizes: [full]
+  - tile: source
+    name: Brieselang
+    entity: sensor.brieselang_departures
+    options: {layout: station}
+    sizes: [1x1, 2x1, 1x2, 2x2, full]
+  - tile: source
+    name: Berlin-Südkreuz
+    entity: sensor.berlin_suedkreuz
+    options: {layout: station}
+    sizes: [2x1]
+  - tile: source
+    name: Brieselang klassisch
+    entity: sensor.brieselang_departures
+    sizes: [full]
+states:
+  sensor.tessera_abfahrten:
+    state: "4"
+    attributes:
+      friendly_name: Tessera Abfahrten
+      board_epochs: ["{epoch+5m}", "{epoch+12m}", "{epoch+20m}", "{epoch+34m}"]
+      board_lines: [RB14, RB10, RE2, S25]
+      board_destinations: [S Ostbahnhof (Berlin), Berlin Südkreuz, "Lübbenau, Bahnhof", Teltow Stadt]
+      board_delays: [0, 300, -1, 60]
+  sensor.brieselang_departures:
+    state: Next RB14
+    attributes:
+      friendly_name: Brieselang, Bahnhof
+      departures:
+        - {timestamp: "{now+5m}", line_name: RB14, direction: S Ostbahnhof (Berlin), delay: null, cancelled: false}
+        - {timestamp: "{now+12m}", line_name: RB10, direction: Berlin Südkreuz, delay: 300, cancelled: false}
+        - {timestamp: "{now+20m}", line_name: RE2, direction: "Lübbenau, Bahnhof", delay: 0, cancelled: true}
+  sensor.berlin_suedkreuz:
+    state: Next S25
+    attributes:
+      friendly_name: Berlin Südkreuz
+      departures:
+        - {timestamp: "{epoch+9m}", line_name: S25, direction: Teltow Stadt, delay: 60, cancelled: false}
